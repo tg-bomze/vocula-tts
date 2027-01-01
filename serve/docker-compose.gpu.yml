@@ -1,0 +1,16 @@
+# Overlay for docker-compose.yml: CUDA torch wheels and GPU via NVIDIA Container Toolkit.
+# Own image tag: CPU and GPU images live side by side without overwriting each other.
+services:
+  tts:
+    build:
+      args:
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL_GPU:-https://download.pytorch.org/whl/cu132}
+    image: vocula-serve:gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              # host GPU index (nvidia-smi -L); service processes (WORKERS) share it
+              device_ids: ["${GPU_ID:-0}"]
+              capabilities: [gpu]

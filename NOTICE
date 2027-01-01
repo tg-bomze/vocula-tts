@@ -1,0 +1,110 @@
+Vocula
+Tiny text-to-speech model (~3M parameters) for any language.
+Copyright 2026 Denis Malimonov.
+
+The code is licensed under the MIT License (see LICENSE), except for the parts named under
+"Third-party code".
+
+The language data below is not covered by that license: each file keeps its own license,
+and some of them (CC BY-SA) require attribution and share-alike for derived data.
+
+--------------------------------------------------------------------------------
+Third-party code
+--------------------------------------------------------------------------------
+
+Parts of the Russian text frontend (vocula/lang/ru: normalizer, numerals, stress and phoneme
+inventory) and a few helper functions elsewhere in the package are adapted, with changes, from
+tiny-voca-ru, which is based on tiny-voca:
+  https://github.com/yilbegan/tiny-voca-ru  Evgeniy Chetvertkov
+  https://github.com/n4ze3m/tiny-voca       Copyright 2026 Muhammed Nazeem
+  Apache License 2.0 (licenses/Apache-2.0.txt).
+
+The NOTICE file of tiny-voca-ru, as the license requires (the paths in it are those of that
+project):
+
+  tiny-voca-ru
+  A lightweight 4.5M-parameter Russian text-to-speech model.
+
+  This project is based on tiny-voca:
+    tiny-voca, Copyright 2026 Muhammed Nazeem
+    https://github.com/n4ze3m/tiny-voca
+    Apache License 2.0, commit db851f75c6287a15be4c4e995f931bce3a86b47b
+
+  The model architecture and training recipe originate from tiny-voca.
+  Changes for Russian include the pure-Python Russian text frontend
+  (src/tiny_voca_ru/frontend/: text normalization, stress placement, G2P rules,
+  and 61-symbol Russian phoneme inventory), Russian forced-alignment calibration,
+  safetensors checkpoint support, ONNX inference/export, and the Russian browser
+  demo.
+
+  The code is licensed under the Apache License 2.0 (see LICENSE).
+
+  The stress dictionary (stress.txt.gz), unknown-word accent model (accent.onnx),
+  homograph tokenizer vocabulary (omograph_vocab.txt.gz), and INT8-quantized
+  homograph resolver (omograph.onnx, derived from nn/nn_omograph/tiny2.1) are
+  derived from ruaccent:
+    https://github.com/Den4ikAI/ruaccent
+    https://huggingface.co/ruaccent/accentuator
+    MIT License (see src/tiny_voca_ru/frontend/data/LICENSE-ruaccent).
+
+  tiny-voca-ru is not an official tiny-voca release.
+
+--------------------------------------------------------------------------------
+Third-party data
+--------------------------------------------------------------------------------
+
+Language data is not shipped in the package; the frontend downloads it on first use
+(vocula/lang/*/assets.py, `vocula-download`) from the Vocula data repository
+(https://huggingface.co/bomze/vocula-data). There the third-party files are unchanged except
+for gzip compression, unless noted below. MIT and BSD license texts sit next to the files;
+the Creative Commons licenses are:
+  CC BY 4.0     https://creativecommons.org/licenses/by/4.0/
+  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/
+  CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/
+
+The Russian stress dictionary (ru/stress.txt.gz, a selection of frequent word forms from
+the RUAccent dictionaries), the unknown-word accent model (ru/accent.onnx, RUAccent's
+nn_accent model, unchanged), the large homograph model (ru/homograph/model.onnx and
+tokenizer.json, RUAccent's turbo3.1 omograph model, unchanged; it also labeled the training
+sentences of Vocula's own homograph model, ru/homograph-small) and the «ё» homograph model
+with its word list (ru/yo/*, RUAccent's nn_yo_homograph_resolver and yo_homographs.json,
+unchanged) come from RUAccent:
+  https://github.com/Den4ikAI/ruaccent
+  https://huggingface.co/ruaccent/accentuator
+  Copyright 2026 Denis Petrov
+  MIT License (ru/LICENSE-ruaccent).
+The large model of RUAccent 2.0 (https://huggingface.co/ruaccent/accentuator-v2, MIT License)
+labeled the sentences on which ru/homograph-small was further trained; it is not distributed
+with Vocula.
+
+The sentences ru/homograph-small was trained on and the counts of «ё» and «е» spellings
+(ru/yo-counts.tsv) come partly from the Taiga corpus of Russian texts
+(https://huggingface.co/datasets/cointegrated/taiga_stripped_proza and its sister sets,
+CC BY-SA 3.0). The texts themselves are not distributed.
+
+The stress of words outside that dictionary (ru/stress-extra.txt.gz): word forms from the full
+RUAccent dictionary (MIT, as above), kept where silero-stress (MIT, below) independently gives
+the same stress.
+
+The Kazakh stress vocabulary (kk/vocab-kaz.gz) comes unchanged from silero-stress:
+  https://github.com/snakers4/silero-stress
+  Copyright (c) 2020-present Silero Team
+  MIT License (kk/LICENSE-silero-stress).
+
+English (en/cmudict.dict.gz): the CMU Pronouncing Dictionary,
+  https://github.com/cmusphinx/cmudict
+  Copyright (C) 1993-2015 Carnegie Mellon University. BSD-style license (en/LICENSE-cmudict).
+
+German (de/de.txt.gz), Dutch (nl/nl.txt.gz) and Brazilian Portuguese (pt/pt_BR.txt.gz):
+ipa-dict, https://github.com/open-dict-data/ipa-dict, Copyright (c) 2016 dohliam, MIT License
+(LICENSE-ipa-dict), except where it names another license: the German data comes from
+german-ipa-dict (https://github.com/devio-at/german-ipa-dict, based on Wiktionary, CC BY-SA);
+the Dutch data is provided by the Instituut voor de Nederlandse Taal (CC BY).
+
+French (fr/fra_latn_broad.tsv.gz) and European Portuguese (ptpt/por_latn_po_broad.tsv.gz):
+WikiPron, https://github.com/CUNY-CL/wikipron, scraped from Wiktionary, CC BY-SA. The French
+file is unchanged. The Portuguese one is modified: of the variants of a word only the one
+closest to the Lisbon norm is kept; the modified file is under CC BY-SA too.
+
+Belarusian (be/slovy-2008-stress.txt.gz): GrammarDB, https://github.com/Belarus/GrammarDB,
+CC BY-SA 4.0.

@@ -1,0 +1,25 @@
+# Voice on top of a multi-speaker base model: trains the voice rows, controls and AdaLN
+# projections of the planner and decoder (conditional normalization, ~110k parameters — ~4% of
+# the model); the rest of the base model is frozen. Launch and voice change as in
+# voice/full.yaml.
+base: ../base.yaml
+name: adapter
+train:
+  steps: 3000
+  lr: 1.0e-3
+  voice_lr: 1.0e-2
+  voice_init: nearest
+  trainable:
+    - embedding.speaker.weight
+    - controls.*
+    - "*.to_affine.*"
+    - decoder.cond_proj.*
+  warmup: 50
+  # base model judges are not needed on a few minutes of data: GAN and critics are off
+  gan_start: 100000
+  critics: []
+  tf_hold: 0
+  tf_ramp: 500
+  eval_every: 250
+  save_every: 250
+  keep_steps: [1000, 2000, 3000]

@@ -1,0 +1,96 @@
+# Vocula speech synthesis service. Run from this directory; settings: cp .env.example .env
+#
+#   docker compose up -d --build
+#   docker compose logs -f tts
+#   docker compose down
+#
+# GPU: COMPOSE_FILE=docker-compose.yml:docker-compose.gpu.yml in .env, the commands stay the same.
+name: vocula
+
+services:
+  tts:
+    build:
+      context: ..
+      dockerfile: serve/Dockerfile
+      args:
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL_CPU:-https://download.pytorch.org/whl/cpu}
+        TORCH_VERSION: ${TORCH_VERSION:-2.15.0}
+      # language data is downloaded at build time; a private data repository needs HF_TOKEN
+      secrets:
+        - hf_token
+    image: vocula-serve:cpu
+    # optional: without .env the variables come from the shell (MODEL_PATH=... docker compose up)
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # paths inside the container; on the host: MODEL_PATH and ADAPTER_PATH from .env (volumes).
+      # MODEL_REPO / ADAPTER_REPO — Hugging Face repositories instead, downloaded at start
+      MODEL_PATH: ${MODEL_REPO:-/weights/base}
+      ADAPTER_PATH: ${ADAPTER_REPO:-/weights/adapter}
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_HOME: /cache/huggingface
+      PORT: "8000"
+      VOCULA_DATA_DIR: /opt/vocula-data
+      # torch.compile cache: later starts take ready kernels from the volume
+      TORCHINDUCTOR_CACHE_DIR: /cache/inductor
+      TRITON_CACHE_DIR: /cache/triton
+      # pronunciation dictionaries: paths inside the container (DICTIONARIES_DIR is a volume
+      # below), e.g. VOCULA_DICTIONARIES=en=/dictionaries/cmudict.dict
+      VOCULA_DICTIONARIES: ${VOCULA_DICTIONARIES:-}
+      # your own pronunciations and homograph model, see .env.example
+      LEXICON: ${LEXICON:-}
+      VOCULA_HOMOGRAPHS: ${VOCULA_HOMOGRAPHS:-}
+      # the rest of .env.example. No value here means: take it from the shell or .env, and leave
+      # it unset if it is in neither
+      DEVICE:
+      API_KEY:
+      DEFAULT_VOICE:
+      STRICT_VOICE:
+      MAX_INPUT_CHARS:
+      MAX_STREAM_CHARS:
+      STREAM_CHUNK_FRAMES:
+      STREAM_CHUNK_GROWTH:
+      STREAM_MAX_CHUNK_FRAMES:
+      STREAM_ENCODERS:
+      LOG_LEVEL:
+      ENGINE:
+      COMPILE:
+      WORKERS:
+      FRONTEND_WORKERS:
+      BATCH_SIZE:
+      GRAPH_BUCKETS:
+      GRAPH_BATCHES:
+      FRAME_GROWTH:
+      MAX_BATCH_FRAMES:
+      MAX_GRAPHS:
+      BATCH_WINDOW_MS:
+      MAX_REQUESTS:
+      TORCH_THREADS:
+      TEXT_PASSES:
+      WARMUP:
+      VOCULA_OFFLINE:
+      VOCULA_AUTO_DICTIONARIES:
+    volumes:
+      # what is not set gets the empty volume
+      - ${MODEL_PATH:-empty}:/weights/base:ro
+      - ${ADAPTER_PATH:-empty}:/weights/adapter:ro
+      - ${DICTIONARIES_DIR:-empty}:/dictionaries:ro
+      - ${HOMOGRAPHS_DIR:-empty}:/homographs:ro
+      - compile-cache:/cache
+    ports:
+      # this machine only, unless HOST_BIND says otherwise
+      - "${HOST_BIND:-127.0.0.1}:${HOST_PORT:-8000}:8000"
+    restart: unless-stopped
+    # signals reach the process during loading and warm-up
+    init: true
+    # /dev/shm for multiprocessing (docker gives only 64 MB by default)
+    shm_size: 1gb
+
+volumes:
+  compile-cache:
+  empty:
+
+secrets:
+  hf_token:
+    environment: HF_TOKEN

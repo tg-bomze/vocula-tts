@@ -1,0 +1,60 @@
+# Adding a language to a trained multi-speaker base model: vocabularies grow, the base voices
+# stay, the voices of the new language are added.
+#
+# What happens with --init-from (vocula.train.grow):
+# * phoneme, accentor letter and feature tables grow by name. Old rows are copied bit for bit.
+#   A new phoneme starts from the closest known ones and a new letter from its donor
+#   (Phonology.phone_donors and letter_donors of the language), a new feature column from zero;
+# * train.voice_extend: model.speakers lists only the new voices, and the base voices are
+#   prepended in their order. Their rows are copied bit for bit, new voices start as the
+#   mean of the 8 base voices closest by F0 median (voice_init);
+# * everything else (encoder, planner, decoder, renderer, judges) is carried over 1:1. The
+#   model section must match the base model except languages and speakers.
+#
+# A full checkpoint ckpt/<step> with train.pt is needed: the judges come from it, so GAN starts
+# right away. With a deploy checkpoint (deploy-*) the judges are random — restore the base
+# gan_start then.
+#
+# Launch: your own run file on top of the preset (hundreds of voices are awkward on the CLI):
+#   # runs/my-language.yaml
+#   base: warm/new-language.yaml
+#   model:
+#     languages: [...]         # the inventory from its start up to the new language
+#     speakers: [...]          # new voices only
+#   data:
+#     dataset: data/my-language  # sentences of the base languages and of the new one together
+#     voices: [...]            # the same new voices and the base voices present in the data
+#     prepared_dir: data/prepared/my-language
+#
+# The sentences of the base languages keep the model from forgetting them. The rows of the new
+# language carry its code in the "lang" column. Voice Stats come from stats.json of the main
+# dataset, so new voices are not put into extra_prepared: extra datasets share speakers with it.
+#
+#   vocula-prepare --config runs/my-language.yaml --device cuda
+#   vocula-train --config runs/my-language.yaml --init-from runs/base/ckpt/<step> \
+#     --output runs/my-language --device cuda
+base: ../base.yaml
+name: new-language
+train:
+  steps: 60000          # own budget: cooldown is the last 15% (from step 51000)
+  lr: 2.0e-4            # full base LR: the rows of the new language learn from scratch
+  warmup: 2000          # warmup again: the base optimizer is not carried over
+  voice_extend: true
+  voice_init: nearest
+  # Judges come from the base model (it passed gan_start): GAN almost at once, final mel weight.
+  gan_start: 0
+  gan_ramp: 2000
+  mel_decay_steps: 1
+  # The prosody of the new language is not learned yet: a short teacher forcing hold.
+  tf_hold: 1000
+  tf_ramp: 4000
+  # Critics also come from the base model: they ramp in over the last 70% of steps.
+  critic_start_frac: 0.3
+  critic_ramp: 2000
+  keep_steps: [10000, 20000, 30000, 40000, 51000, 60000]
+  # Stress dropout (`both`): a sentence loses its marks with probability 0.15, otherwise each
+  # word with 0.1. Only words with several stress hypotheses (Russian) are affected.
+  stress_drop: both
+  stress_drop_p: 0.15
+  stress_drop_words_p: 0.1
+  stress_hard_p: 0.5

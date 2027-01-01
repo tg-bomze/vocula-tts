@@ -1,0 +1,143 @@
+# Vocula, base model. Size S3.
+# Measured with `vocula-params --config base.yaml`: 2,936,491 parameters as shipped
+# (accentor 343k, embeddings 45k, encoder 990k, controls 31k, planner 342k,
+# decoder 1,067k, renderer heads 116k); ~147M MAC per second of speech, 73% of them per frame.
+# The values equal the vocula.config defaults:
+# the file exists so the base model is visible in full and other configs inherit it.
+name: base
+
+audio:
+  sample_rate: 24000
+  hop: 256          # 93.75 frames per second
+  n_mels: 80
+  harm_win: 600     # renderer harmonic branch: 25 ms window, hop 128
+  harm_hop: 128
+  noise_win: 120    # noise branch: 5 ms window, hop 32
+  noise_hop: 32
+
+model:
+  speakers: [F]
+  max_cand: 12
+  # accentor and SMP: a phoneme embedding is a mix of stress hypotheses weighted by P
+  smp: soft
+  acc_dim: 96
+  acc_convnext: 3
+  acc_kernel: 9
+  acc_expansion: 4
+  acc_attn: 1
+  acc_heads: 4
+  acc_to_encoder: true
+  art_features: true
+  # phoneme encoder (~12 Hz): 2 ConvNeXt + 2 conformer-lite, two passes with shared weights
+  enc_dim: 160
+  enc_convnext: 2
+  enc_conformer: 2
+  enc_passes: 2
+  enc_kernel: 7
+  enc_expansion: 4
+  enc_heads: 4
+  enc_window: 32
+  enc_conv_kernel: 15
+  enc_ffn: 2
+  dropout: 0.1
+  # sentence controls: 6 z-normalized scalars → condition vector
+  ctrl_enabled: true
+  n_controls: 6
+  ctrl_dim: 64
+  ctrl_drop: 0.2
+  # syllable planner (~5 Hz): CFM over the unit vector, 4 Euler steps
+  plan_unit: syllable
+  plan_head: cfm
+  plan_dim: 128
+  plan_blocks: 1
+  plan_heads: 4
+  cfm_hidden: 256
+  cfm_layers: 2
+  cfm_steps: 4
+  cfm_context: 1
+  # Gaussian upsampling phonemes → frames
+  upsample: gauss
+  sigma_min: 0.5
+  sigma_max: 8.0
+  # frame decoder (93.75 Hz): convolutions only, receptive field ±96 frames
+  dec_dim: 128
+  dec_kernel: 7
+  dec_dilations: [1, 2, 4, 8, 1, 2, 4, 8, 1, 1]
+  dec_expansion: 3
+  dec_attn_block: -1
+  dec_attn_window: 32
+  dec_attn_heads: 4
+  dec_cond_dim: 16
+  f0_residual_st: 2.0
+  # parameter-free renderer: envelope E, aperiodicity a, phase; creak and jitter
+  renderer: energy_ap
+  phase_head: true
+  creak: true
+  jitter: true
+  creak_hz: 45.0
+  ap_init_hz: [0.0, 0.0]  # aperiodicity onset as a frequency ramp; (0, 0) — off
+  noise_am: false         # trainable AM of HF noise in time with pulses
+  pitch_smoothing: 0      # synthesis only: excitation F0 smoothing, frames (0 — off)
+  # optional input streams: pause classes from audio, filler tokens
+  pause_classes: false
+  fillers: false
+
+data:
+  # Hugging Face dataset: Hub id or local directory (parquet or AudioFolder).
+  # Required (in CLI: data.dataset=...). Standard columns: audio, text and optionally
+  # text_stressed, speaker, group_id; other names via aliases or data.columns (docs/training.md)
+  dataset: ""
+  # dataset revision (commit sha); empty — latest. The downloaded revision is written to
+  # manifest.dataset.downloaded_revision of the preparation; from the Hub it goes to data/raw/<name>
+  dataset_revision: ""
+  # set splits → dataset splits ("config:split"), e.g. homographs: "homographs:test"
+  splits: {}
+  voices: [F]
+  prepared_dir: data/prepared/voice
+  extra_prepared: []
+  # overlaps between splits, datasets and your evaluation texts: warn | error | ignore
+  leakage: warn
+  # directory of your own evaluation texts (.txt, .tsv) that must not occur in train
+  testsets: ""
+
+train:
+  # Budget in steps at ~90 s of audio per batch; 25000 steps are enough to compare variants
+  steps: 120000
+  batch_seconds: 90.0
+  lr: 2.0e-4
+  d_lr: 2.0e-4
+  warmup: 2000
+  decay_frac: 0.15   # WSD: cooldown over the last 15% of steps
+  ema: 0.999
+  amp: bf16
+  disc_amp: bf16     # discriminators in bf16, generator per amp (CUDA only)
+  preload: true      # train features and text loaded into memory before start
+  # GAN from scratch: starts at 8k steps, 3k ramp, gradient norm 0.7
+  # of reconstruction; GAN and waveform critic multiplier caps are separate
+  gan_start: 8000
+  gan_ramp: 3000
+  gan_ratio: 0.7
+  gan_scale_max: 2000.0
+  critic_scale_max: 2000.0
+  # prosody teacher forcing: 3k steps on ground truth, then over 7k steps its share drops to 0.3
+  tf_hold: 3000
+  tf_ramp: 7000
+  tf_final: 0.3
+  # all stress marks kept (warm/new-language.yaml changes this)
+  stress_drop: none
+  stress_drop_p: 0.3
+  stress_drop_words_p: 0.1  # stress_drop: both only
+  # critics over the last 40% of steps (an empty list disables them)
+  critics: [ssl, stress, monotony]
+  critic_start_frac: 0.6
+  critic_ramp: 1000  # critic ramp from their start (in a WSD branch — from the branch start)
+  # deploy-raw / deploy-ema exports with tempo correction from the last validation
+  calibrate_durations: true
+  # leakage train ↔ held-out splits and data.testsets before start (mode — data.leakage);
+  # with data.leakage=warn it only logs a warning
+  check_leakage: true
+  # samples at every validation: raw/ema, with and without stress marks (<run>/samples, TensorBoard)
+  samples: 6
+  unpaired_frac: 0.0
+  unpaired_weight: 0.25
+  seed: 1

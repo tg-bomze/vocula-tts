@@ -1,0 +1,9 @@
+# The build context is the root of the repository; the image gets only the package
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!NOTICE
+!vocula
+**/__pycache__
+**/*.pyc

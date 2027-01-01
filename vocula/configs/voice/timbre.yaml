@@ -1,0 +1,27 @@
+# A voice from a short sample (10 s – 2 min) on top of a multi-speaker base model: only the
+# decoder trains. The voice rows come from the base voice closest by median F0 and stay frozen, so
+# rhythm, durations and intonation remain the base model's: a few seconds of speech cannot teach
+# them, and training them copies the sample's tempo. The F0 level is the speaker's own (median F0
+# of the data). Launch and voice change as in voice/full.yaml. Clone a voice only with
+# its owner's consent.
+base: ../base.yaml
+name: timbre
+train:
+  steps: 1000
+  lr: 1.0e-4
+  voice_init: closest
+  trainable:
+    - decoder.*
+  warmup: 20
+  # judges come from the base model (it passed gan_start): GAN at once, mel at its final weight;
+  # the discriminator learns ten times slower than usual, or it memorizes a few seconds of audio
+  gan_start: 0
+  gan_ramp: 200
+  d_lr: 2.0e-5
+  mel_decay_steps: 1
+  critics: []
+  tf_hold: 0
+  tf_ramp: 300
+  eval_every: 250
+  save_every: 250
+  keep_steps: [250, 500, 1000]

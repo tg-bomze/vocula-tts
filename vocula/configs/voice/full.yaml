@@ -1,0 +1,27 @@
+# Voice on top of a multi-speaker base model: all weights are trained (best quality).
+# Launch: vocula-train --config voice/full.yaml --init-from <base>/ckpt/<step> \
+#   --output runs/voice-full --device cuda
+# Another voice: model.speakers=[X] data.voices=[X] data.prepared_dir=<voice dataset>.
+# The model must match the base model in everything except the speaker list (multi-speaker
+# base model — base.yaml).
+base: ../base.yaml
+name: full
+train:
+  steps: 8000
+  lr: 1.0e-4            # base model: 2e-4
+  voice_lr: 1.0e-3      # voice rows learn fast
+  voice_init: nearest   # start: mean of the 8 base voices closest by F0 median
+  warmup: 100
+  decay_frac: 0         # constant learning rate, no cooldown
+  # judges come from the base model (it passed gan_start): GAN at once, mel at its final weight
+  gan_start: 0
+  gan_ramp: 2000
+  mel_decay_steps: 1
+  # prosody is already learned: teacher forcing drops to the final share at once
+  tf_hold: 0
+  tf_ramp: 1000
+  critic_start_frac: 0.25
+  critic_ramp: 1000
+  eval_every: 1000
+  save_every: 1000
+  keep_steps: [4000, 8000]
