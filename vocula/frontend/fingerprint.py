@@ -44,6 +44,7 @@ COMPATIBLE_FULL: frozenset[str] = frozenset(
         "83d83c691043b03b5089c00821ded0758b81a3eaa0510ff174b05e681f4d4abc",
         "e43bcac97787f6b8cd5b3095a3bdafa73a02bed3f0bba3de36f3dd9db826ea17",
         "ccb216324b1260fc3b4ff69f89aa97b3c2acd9fcdc24ea7aef636f7c8a2b8ade",
+        "b924263fd4203005d84dc13f7621f5a0a023d20dc64cb07bb54ab26f9ae3e7f8",
     )
 )
 # Metadata without ``languages`` were written when the inventory had two languages (ru, kk).

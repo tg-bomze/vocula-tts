@@ -22,16 +22,18 @@ Everything specific to a language lives in its directory `vocula/lang/<code>/`: 
 | `fr` | French | Latin | end of the word, obligatory liaison |
 | `pt` | Portuguese (Brazil) | Latin | dictionary, then spelling rules |
 | `ptpt` | Portuguese (Portugal) | Latin | dictionary, then spelling rules |
+| `ko` | Korean | Hangul | rules (Standard Korean Pronunciation; `+` marks emphasis) |
 
 Every language reads numbers, dates, times, money, units, common abbreviations and links as words. Russian and Kazakh cover the most cases; in the others the rules are simpler, so write rare abbreviations and unusual formats out in the text. A `+` before a vowel in the text always wins over the dictionary and the rules.
 
 ## Languages of a model
 
-`model.languages` is the beginning of the inventory, in this order: `ru, kk, ky, uk, be, uz, tr, es, it, pl, en, de, nl, fr, pt, ptpt`. For a Turkish model that is `[ru, kk, ky, uk, be, uz, tr]`. The languages you have no recordings for only add a few rows to the vocabulary tables. This order is what lets new languages be appended without changing older models: their tables stay a prefix of the new ones.
+`model.languages` is the beginning of the inventory, in this order: `ru, kk, ky, uk, be, uz, tr, es, it, pl, en, de, nl, fr, pt, ptpt, ko`. For a Turkish model that is `[ru, kk, ky, uk, be, uz, tr]`. The languages you have no recordings for only add a few rows to the vocabulary tables. This order is what lets new languages be appended without changing older models: their tables stay a prefix of the new ones.
 
 `model.language` is the language of texts that do not name one. Set it to a code for a model of one language. With the default, `auto`, the frontend detects the language itself:
 
 - Russian, Kazakh and a mix of the two are told apart word by word;
+- text with Hangul letters (and no Cyrillic) goes to Korean if it is in the model;
 - text written only in Latin letters goes to the Latin-script language of the model; with several of them, to the one whose own letter occurs in the text (ß, ñ), otherwise to the first in the order;
 - everything else is read as Russian.
 
@@ -86,7 +88,7 @@ from ..base import Phonology
 
 PHONOLOGY = Phonology(
     code="az",
-    index=16,  # the next free number: languages are only appended
+    index=17,  # the next free number: languages are only appended
     phones={"ɟ": "consonant voiced palatal stop"},  # new phonemes and their features
     letters="ə",  # new letters
     vowel_letters="ə",
@@ -125,7 +127,7 @@ LANGUAGE = Language(
 
 Building blocks are in `vocula/lang/common/`: text cleanup, spelling out numbers, dates and signs (`written.py`), grapheme rules, voicing assimilation, dictionaries. All fields are described in `vocula/lang/base.py`. Check the result with `python -m vocula.frontend --language az "..."`.
 
-The model then lists it last: `model.languages=[ru, kk, …, ptpt, az]`.
+The model then lists it last: `model.languages=[ru, kk, …, ko, az]`.
 
 ## Homographs
 

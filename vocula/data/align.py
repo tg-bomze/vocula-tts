@@ -129,12 +129,45 @@ def label_table_digest(languages: Sequence[str] | None = None) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+_MFA_FALLBACK: dict[str, tuple[str, ...]] = {
+    "a": ("A",),
+    "b": ("B",),
+    "d": ("D",),
+    "dʑ": ("J",),
+    "e": ("E",),
+    "h": ("H",),
+    "i": ("I",),
+    "l": ("L",),
+    "m": ("M",),
+    "n": ("N",),
+    "o": ("O",),
+    "s": ("S",),
+    "u": ("U",),
+    "ɕ": ("S",),
+    "ɡ": ("G",),
+    "ɨ": ("EU",),
+    "ŋ": ("NG",),
+    "ɾ": ("R",),
+}
+
+
 def label_candidates(phone: str) -> tuple[str, ...]:
-    """Label candidates for a phoneme in order of preference; the last one is ``<unk>``."""
+    """Label candidates for a phoneme in order of preference; the last ones are ``<unk>`` /
+    ``[UNK]``."""
     mapped = ALIGNER_LABEL_FALLBACK.get(phone, phone)
     spare = ALIGNER_LABEL_SPARE.get(phone, ())
     hard = phone.replace("ʲ", "")  # no palatalized label: the hard pair will do
-    names = (mapped, *spare, phone, ALIGNER_LABEL_FALLBACK.get(hard, hard), hard, RECOGNIZER_UNK)
+    mfa = _MFA_FALLBACK.get(phone, ())
+    names = (
+        mapped,
+        *spare,
+        phone,
+        ALIGNER_LABEL_FALLBACK.get(hard, hard),
+        hard,
+        *mfa,
+        RECOGNIZER_UNK,
+        "[UNK]",
+    )
     return tuple(dict.fromkeys(names))
 
 

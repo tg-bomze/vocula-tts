@@ -302,3 +302,16 @@ Portuguese (European norm): letters → phonemes and stress, the rules of `vocul
 - Dictionary (`LEXICON`): function words, plus the European pronunciation dictionary (`assets.DICTIONARY`, without stress marks: the stress comes from the rules) loaded on first use; your own file — `VOCULA_DICTIONARIES=ptpt=path`.
 
 Inventory: The norm needs no new phonemes or letters: its sounds are already in the inventory — [ɨ ɐ] (Russian), [ʁ] (Kazakh), ʃ ʒ ʎ ɲ as [ʂ ʐ lʲ nʲ] and the nasals (Brazilian `pt`), dark l as [l]. The phonology gives the language its own slot (`index`), so a model lists it in `model.languages` like any other language.
+
+## Korean: `ko`
+
+Normalization (`written`, `numbers`): Sino-Korean and native numerals (`한/두/세/네/스무…` before native counters such as `개, 명, 살, 병, 시간, 시`, ordinals `첫 번째, 둘째`, `유월/시월` for June/October, digit-by-digit decimals and phone numbers with `공`), ISO dates, clock times, currencies and units, links, compatibility jamo and Latin words/acronyms (attached Korean particles stay glued: `TTS를 → 티티에스를`). Precomposed Hangul syllables (`U+AC00..U+D7A3`) are decomposed to canonical NFD conjoining jamo (19 choseong + 21 jungseong + 27 jongseong = 67 letters) so the letter table stays compact while `+` before a syllable or vowel marks explicit emphasis.
+
+Reading (`g2p`): optional user/external dictionary (`g2p.LEXICON.use(path)`, `VOCULA_DICTIONARIES=ko=path`), otherwise Standard Korean Pronunciation (`표준 발음법`) across the syllables of a phonetic word:
+
+- Liaison and double-coda resyllabification before silent `ㅇ` (`한국어 → [한구거]`, `읽어 → [일거]`, `값이 → [갑씨]`, `좋아 → [조아]`, `많아 → [마나]`).
+- Coda neutralization to the seven representative finals (`[k̚ n t̚ l m p̚ ŋ]`) and double-coda simplification (`ㄺ ㄻ ㄿ` keep the second consonant, others the first, with lexical exceptions `밟- → [밥]` and `읽고/맑게 → [일꼬/말께]`).
+- Palatalization (`굳이 → [구지]`, `같이 → [가치]`, `붙여 → [부처]`), `ㅎ` aspiration/deletion (`놓고 → [노코]`, `먹히다 → [머키다]`, `좋소 → [조쏘]`), nasalization (`국물 → [궁물]`, `읽는 → [잉는]`, `협력 → [혐녁]`), liquidization (`신라 → [실라]`, `설날 → [설랄]`), post-obstruent tensification (`학교 → [학꾜]`, `국밥 → [국빱]`), and common `ㄴ`-insertion compounds (`십육 → [심뉵]`, `꽃잎 → [꼰닙]`).
+- Vowels and glides: single-unit diphthongs (`ja je jʌ jo ju wa we wʌ wi ɰi`), post-consonantal `ㅖ → [e]` and `ㅢ → [i]`, `[ɕ]` before palatal vowels/glides, and `ㅈ/ㅉ/ㅊ + ㅠ → [u]` (keeping `죠/져` distinct).
+
+Inventory: `max_onset=1` (`(C)V(C)` Hangul syllable boundaries). Own phonemes: laryngeal aspirated (`pʰ tʰ kʰ tɕʰ`) and fortis (`p͈ t͈ k͈ s͈ tɕ͈`) obstruents, unreleased finals (`p̚ t̚ k̚`), `[ʌ]`, and the ten Korean rising diphthongs; lenis stops/affricate, nasals, `[ɾ l s ɕ h]` and monophthongs `[a e o u ɨ i]` are shared with earlier languages. Hangul text without Cyrillic is detected automatically (`script="Hang"`).

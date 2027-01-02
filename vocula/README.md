@@ -16,7 +16,7 @@ What the files are for. A folder has its own README with the details.
 | `symbols.py`, `types.py`, `units.py` | ✓ | ✓ | the token inventory, data structures, prosody units |
 | [`model/`](model/README.md) | ✓ | ✓ | the network and the renderer |
 | [`frontend/`](frontend/README.md) | ✓ | ✓ | text → tokens |
-| [`lang/`](lang/README.md) | ✓ | ✓ | 16 languages, a folder each; more than half of all files |
+| [`lang/`](lang/README.md) | ✓ | ✓ | 17 languages, a folder each; more than half of all files |
 | [`homograph/`](homograph/README.md) | ✓ | | the optional homograph model: reading and training it |
 | [`data/`](data/README.md) | | ✓ | `vocula-prepare`: dataset → training data |
 | [`train/`](train/README.md) | | ✓ | `vocula-train` |
