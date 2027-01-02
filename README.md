@@ -8,7 +8,7 @@ Vocula (Latin for "little voice") is a tiny text-to-speech model you can train o
 
 - **Small and fast.** Syllables set the rhythm and melody, a light convolutional decoder works at the frame rate, and a parameter-free DSP renderer makes the waveform instead of a neural vocoder.
 - **Streaming.** Audio comes in chunks that join into the same waveform as full synthesis.
-- **Languages are plugins.** 16 languages have a ready text frontend (numbers, stress, pronunciation); a new one is a directory with three Python modules.
+- **Languages are plugins.** 17 languages have a ready text frontend (numbers, stress, pronunciation); a new one is a directory with three Python modules.
 - **Control.** Stress marks (`+`), focus on a word (`^`), your own pronunciations, tempo and intonation.
 - **Your voice.** Train from scratch, or fine-tune a trained model on hours, minutes or even seconds of speech.
 
@@ -97,6 +97,7 @@ The text frontend is ready for these languages:
 | `uz` | Uzbek | `pt` | Portuguese (Brazil) |
 | `tr` | Turkish | `ptpt` | Portuguese (Portugal) |
 | `es` | Spanish | `it` | Italian |
+| `ko` | Korean | | |
 
 A ready frontend turns text into phonemes; the sound comes from training on recordings of the language. To see what the frontend makes of a text: `python -m vocula.frontend --language es "Hola, ¿qué tal?"`.
 

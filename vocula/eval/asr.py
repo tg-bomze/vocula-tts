@@ -315,6 +315,16 @@ def latin_to_cyrillic(text: str, normalizer: str = "vocula") -> str:
     return latin(text, normalizer)
 
 
+def _own_non_cyrillic(language: str) -> bool:
+    from ..frontend import languages
+
+    return language in languages.codes() and languages.get(language).script not in (
+        "",
+        "Latn",
+        "Cyrl",
+    )
+
+
 def normalize_text(
     text: str, *, spell_numbers: bool = False, normalizer: str = "vocula", language: str = ""
 ) -> str:
@@ -334,8 +344,11 @@ def normalize_text(
             text = spoken(text, normalizer, language)
     if spell_numbers and _LATIN.search(text) and not _latin_script(language):
         with contextlib.suppress(ValueError):
-            text = latin_to_cyrillic(text, normalizer)
-    text = text.lower().replace("ё", "е").replace("+", "")
+            if _own_non_cyrillic(language):
+                text = spoken(text, normalizer, language)
+            else:
+                text = latin_to_cyrillic(text, normalizer)
+    text = unicodedata.normalize("NFC", text.lower().replace("ё", "е").replace("+", ""))
     return " ".join(_NOT_TEXT.sub(" ", text).split())
 
 

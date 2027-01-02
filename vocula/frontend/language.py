@@ -58,16 +58,24 @@ def _script(char: str) -> str:
         return "Latn"
     if name.startswith("CYRILLIC"):
         return "Cyrl"
+    if name.startswith("HANGUL"):
+        return "Hang"
     return ""
 
 
 def by_script(text: str, codes: Sequence[str]) -> str | None:
-    """Latin-script language among ``codes`` for text written only in Latin (letters of other
-    scripts besides Cyrillic are ignored); ``None`` if the text has Cyrillic or no Latin letters,
-    or no language of ``codes`` is written in Latin. Several candidates: the one whose own letters
-    occur in the text if it is the only such, otherwise the first of ``codes``."""
+    """Script-detected language among ``codes`` for text without Cyrillic (Hangul first if
+    present, otherwise Latin-script languages); ``None`` if the text has Cyrillic or no matching
+    language in ``codes``. Several Latin candidates: the one whose own letters occur in the text
+    if it is the only such, otherwise the first of ``codes``."""
     scripts = {_script(char) for char in text if char.isalpha()}
-    if "Cyrl" in scripts or "Latn" not in scripts:
+    if "Cyrl" in scripts:
+        return None
+    if "Hang" in scripts:
+        hang = [code for code in codes if _languages.get(code).script == "Hang"]
+        if hang:
+            return hang[0]
+    if "Latn" not in scripts:
         return None
     latin = [code for code in codes if _languages.get(code).script == "Latn"]
     if len(latin) <= 1:
@@ -90,7 +98,7 @@ def _sentence_break(codes: tuple[str, ...]) -> re.Pattern[str]:
     number = r"(?:(?<!\d\d\d\d\.)(?<=\d\.)|(?<=[IVX][IVX]\.))"
     ordinal = rf"(?!{number}\s+(?:{'|'.join(map(re.escape, nouns))})\b)" if nouns else ""
     return re.compile(
-        rf"""(?:(?<=[.!?…])|(?<=[.!?…]["')\]»“])){ordinal}\s+(?=["'(\[«„]?\+?[A-Z{capitals}0-9])"""
+        rf"""(?:(?<=[.!?…])|(?<=[.!?…]["')\]»“])){ordinal}\s+(?=["'(\[«„]?\+?[A-Z{capitals}\uac00-\ud7a30-9])"""
     )
 
 
